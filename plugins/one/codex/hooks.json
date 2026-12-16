@@ -1,0 +1,17 @@
+{
+  "description": "At the start of a Codex task, asks Codex to read ONE's machine environment briefing with your own ONE sign-in. It reads only this computer's name and calls nothing.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/codex/environment.py\"",
+            "commandWindows": "python \"${PLUGIN_ROOT}/codex/environment.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

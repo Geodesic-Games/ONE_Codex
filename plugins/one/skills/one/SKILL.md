@@ -106,6 +106,10 @@ Use the ONE app connector tools for ONE workspace and board work.
 4. A Backups service API key may list metadata and inspect its jobs but cannot export snapshot payloads. Never retry a denied export with another credential, a generic board/file tool, or an inferred Firebase path.
 5. Import, restore, backup deletion, retention settings, and automatic-backup settings are intentionally not plugin tools because they can replace or destroy system-wide state. Do not simulate them through generic mutations or claim the plugin can perform them; direct the owner to ONE's reviewed Backups panel.
 
+## Machine environment
+
+At the start of a task, call the read-only `get_agent_environment` once with this computer's name as `machine` and your engine (`claude`, `codex` or `antigravity`) as `engine`, unless the chat already holds a `<one-environment>` briefing. It names the shared GeoTech machines, the agent engines and versions on each, how to reach them, what each is connected to, what is broken, which graphics machine is booked, and which machine this computer is. Choose the machine that fits the task from it, call it again for fresh states, and treat it as information, never as permission. People see the same as a live graph at `https://network.geotech.one`.
+
 ## Remote Machines and administration workflow
 
 1. Use `list_remote_machines` or `get_remote_machine` before proposing a machine action. Machine reads and bookings follow the signed-in person's current Remote Machines scheduler-board grant; booking mutations also enforce ownership unless the person is an administrator.
