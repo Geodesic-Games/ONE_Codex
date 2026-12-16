@@ -41,6 +41,8 @@ codex plugin add one@geotech-one
 codex plugin list
 ```
 
+The package also has one start hook for Codex (`codex/hooks.json`, Python 3; Claude Code, Cursor and OpenCode do not load it): when a task starts it reads this computer's name and asks Codex to call the read-only `get_agent_environment` tool with your own ONE sign-in, for the shared GeoTech machines, their engines, how to reach them and what each is connected to. The hook calls nothing and stores nothing. Codex asks you to approve a plugin's hooks before they run (**Settings → Hooks**), again after each plugin update.
+
 For the advanced key fallback, merge `api-key/codex.toml` into Codex config and launch Codex from a process that has `ONE_MCP_API_KEY` set. Do not configure the OAuth and key-backed connections at the same time.
 
 ## ChatGPT web

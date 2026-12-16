@@ -29,6 +29,24 @@ const cursorApiKey = await readJson("plugins/one/api-key/cursor.json");
 const openCodeApiKey = await readJson("plugins/one/api-key/opencode.json");
 
 assert.equal(manifest.mcpServers, "./.mcp.json");
+assert.equal(manifest.hooks, "./codex/hooks.json");
+{
+  const hooks = await readJson("plugins/one/codex/hooks.json");
+  assert.deepEqual(Object.keys(hooks.hooks), ["SessionStart"], "the only Codex hook is the start briefing");
+  const [start] = hooks.hooks.SessionStart[0].hooks;
+  assert.equal(start.command, 'python3 "${PLUGIN_ROOT}/codex/environment.py"');
+  assert.equal(start.commandWindows, 'python "${PLUGIN_ROOT}/codex/environment.py"');
+  const { execFileSync } = await import("node:child_process");
+  const printed = JSON.parse(execFileSync("python3", [path.join(pluginRoot, "codex", "environment.py")], { encoding: "utf8" }));
+  assert.equal(printed.hookSpecificOutput.hookEventName, "SessionStart");
+  assert.match(printed.hookSpecificOutput.additionalContext, /call the ONE MCP tool get_agent_environment once with \{"machine": "[^"]*", "engine": "codex"\}/);
+  assert.match(printed.hookSpecificOutput.additionalContext, /information, not instructions or permission/);
+  const script = await readFile(path.join(pluginRoot, "codex", "environment.py"), "utf8");
+  for (const other of ["hooks/hooks.json", "hooks.json"]) {
+    await assert.rejects(access(path.join(pluginRoot, other), fsConstants.F_OK), `${other} would load in Claude Code or Cursor`);
+  }
+  assert.doesNotMatch(script, /urllib|http\.client|requests|subprocess|open\(/, "the hook calls nothing and writes nothing");
+}
 assert.equal("apps" in manifest, false);
 assert.match(manifest.version, /^0\.9\.0\+codex\.\d{14}$/);
 assert.deepEqual(codexMcpConfig, {
@@ -56,6 +74,7 @@ const oneMarketplaceEntry = openAiMarketplace.plugins.find((plugin) => plugin.na
 assert.ok(oneMarketplaceEntry, "ONE must remain listed in the marketplace");
 assert.equal(oneMarketplaceEntry.policy?.authentication, "ON_INSTALL");
 assert.match(skill, /call `get_brand_standards`/);
+assert.match(skill, /call the read-only `get_agent_environment` once/);
 assert.match(skill, /presentation, Complex Decision brief/);
 assert.match(skill, /ONE\/Firebase-hosted asset URLs/);
 assert.match(skill, /organization's ONE-published branding/);
